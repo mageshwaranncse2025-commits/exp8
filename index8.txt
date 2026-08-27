@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TSP using Branch and Bound</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- PyScript CSS -->
+    <link rel="stylesheet"
+          href="https://pyscript.net/releases/2024.1.1/core.css">
+
+    <!-- PyScript -->
+    <script type="module"
+            src="https://pyscript.net/releases/2024.1.1/core.js">
+    </script>
+
+    <style>
+
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d6efd, #6610f2);
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+            border-radius: 0 0 25px 25px;
+        }
+
+        .header h1 {
+            font-weight: bold;
+        }
+
+        .main-card {
+            margin-top: 30px;
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.10);
+        }
+
+        .section-title {
+            color: #0d6efd;
+            font-weight: bold;
+        }
+
+        .btn-custom {
+            border-radius: 25px;
+            padding: 10px 25px;
+        }
+
+        .matrix-table {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .matrix-table th {
+            background: #0d6efd;
+            color: white;
+        }
+
+        .route-box {
+            background: #212529;
+            color: #00ff88;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .cost-box {
+            background: #198754;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .cost-box h2 {
+            font-weight: bold;
+        }
+
+        .step-box {
+            background: #f8f9fa;
+            border-left: 5px solid #0d6efd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+        }
+
+        .info-card {
+            transition: 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .city-badge {
+            display: inline-block;
+            background: #6610f2;
+            color: white;
+            padding: 8px 14px;
+            margin: 4px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        footer {
+            margin-top: 40px;
+            background: #212529;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- ===================================================== -->
+<!-- HEADER -->
+<!-- ===================================================== -->
+
+<div class="header">
+
+    <h1>Travelling Salesman Problem</h1>
+
+    <p class="lead">
+        Finding Optimal Path using Branch and Bound
+    </p>
+
+</div>
+
+
+<div class="container">
+
+
+    <!-- ===================================================== -->
+    <!-- AIM -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Aim
+        </h3>
+
+        <p>
+            To solve the Travelling Salesman Problem (TSP) using
+            the Branch and Bound algorithm and determine the
+            minimum-cost route that visits every city exactly once
+            and returns to the starting city.
+        </p>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- ALGORITHM -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Branch and Bound Algorithm
+        </h3>
+
+        <ol>
+
+            <li>
+                Start from the first city.
+            </li>
+
+            <li>
+                Calculate a lower bound for the current partial route.
+            </li>
+
+            <li>
+                Select a city that has not yet been visited.
+            </li>
+
+            <li>
+                Create a new branch by adding that city to the route.
+            </li>
+
+            <li>
+                Calculate the new lower bound.
+            </li>
+
+            <li>
+                If the bound is greater than the current best cost,
+                prune the branch.
+            </li>
+
+            <li>
+                Continue branching until all possible promising
+                routes are examined.
+            </li>
+
+            <li>
+                Return to the starting city.
+            </li>
+
+            <li>
+                The route with minimum cost is the optimal solution.
+            </li>
+
+        </ol>
+
+        <div class="alert alert-info">
+
+            <strong>Technique:</strong>
+            Branch and Bound reduces unnecessary search by
+            pruning routes that cannot produce a better solution.
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- INPUT -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Enter Cost Matrix
+        </h3>
+
+        <p>
+            Enter the cost between cities. Use
+            <strong>0</strong> on the diagonal.
+        </p>
+
+        <div class="mb-3">
+
+            <textarea id="matrixInput"
+                      class="form-control"
+                      rows="5">0,10,15,20
+10,0,35,25
+15,35,0,30
+20,25,30,0</textarea>
+
+        </div>
+
+
+        <button class="btn btn-primary btn-custom"
+                py-click="solve_tsp">
+
+            Find Optimal Path
+
+        </button>
+
+
+        <button class="btn btn-secondary btn-custom ms-2"
+                py-click="load_example">
+
+            Load Example
+
+        </button>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- COST MATRIX -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Cost Matrix
+        </h3>
+
+        <div id="matrixDisplay">
+
+            <p class="text-muted">
+                Click "Find Optimal Path" to display the matrix.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- OPTIMAL PATH -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Optimal Path
+        </h3>
+
+        <div id="optimalPath"
+             class="route-box">
+
+            -
+
+        </div>
+
+        <div class="row mt-4">
+
+            <div class="col-md-6">
+
+                <div class="cost-box">
+
+                    <p>
+                        Minimum Travel Cost
+                    </p>
+
+                    <h2 id="minimumCost">
+                        -
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="col-md-6">
+
+                <div class="card info-card p-3 text-center h-100">
+
+                    <h5>
+                        Number of Cities
+                    </h5>
+
+                    <h2 id="cityCount">
+                        -
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- ROUTE VISUALIZATION -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Route Sequence
+        </h3>
+
+        <div id="routeSequence">
+
+            <p class="text-muted">
+                Route will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- BRANCH AND BOUND STEPS -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Branch and Bound Execution
+        </h3>
+
+        <div id="steps">
+
+            <p class="text-muted">
+                Execution steps will appear here.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- COMPLEXITY -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4">
+
+        <h3 class="section-title">
+            Complexity Analysis
+        </h3>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-primary">
+
+                    <tr>
+
+                        <th>Case</th>
+
+                        <th>Complexity</th>
+
+                        <th>Description</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    <tr>
+
+                        <td>Worst Case</td>
+
+                        <td>O(n!)</td>
+
+                        <td>
+                            All possible tours may need to be explored.
+                        </td>
+
+                    </tr>
+
+
+                    <tr>
+
+                        <td>Space</td>
+
+                        <td>O(n)</td>
+
+                        <td>
+                            Recursion and current path storage.
+                        </td>
+
+                    </tr>
+
+
+                    <tr>
+
+                        <td>Branch and Bound</td>
+
+                        <td>
+                            Depends on pruning
+                        </td>
+
+                        <td>
+                            Lower bounds reduce unnecessary branches.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- ADVANTAGES -->
+    <!-- ===================================================== -->
+
+    <div class="card main-card p-4 mb-5">
+
+        <h3 class="section-title">
+            Advantages
+        </h3>
+
+        <ul>
+
+            <li>
+                Finds the exact optimal solution.
+            </li>
+
+            <li>
+                Prunes branches that cannot improve the current solution.
+            </li>
+
+            <li>
+                Reduces unnecessary computation compared with
+                straightforward brute force.
+            </li>
+
+            <li>
+                Useful for small and medium-sized TSP problems.
+            </li>
+
+            <li>
+                Clearly demonstrates optimization using bounds.
+            </li>
+
+        </ul>
+
+
+        <h3 class="section-title mt-4">
+            Applications
+        </h3>
+
+        <ul>
+
+            <li>
+                Delivery route optimization
+            </li>
+
+            <li>
+                Logistics and transportation
+            </li>
+
+            <li>
+                Robot path planning
+            </li>
+
+            <li>
+                Network optimization
+            </li>
+
+            <li>
+                Vehicle routing
+            </li>
+
+            <li>
+                Manufacturing and scheduling
+            </li>
+
+        </ul>
+
+    </div>
+
+
+</div>
+
+
+<!-- ===================================================== -->
+<!-- FOOTER -->
+<!-- ===================================================== -->
+
+<footer>
+
+    <p>
+        Travelling Salesman Problem using Branch and Bound
+    </p>
+
+    <p>
+        HTML + CSS + Bootstrap + Python
+    </p>
+
+</footer>
+
+
+<!-- ===================================================== -->
+<!-- PYTHON USING PYSCRIPT -->
+<!-- ===================================================== -->
+
+<py-script>
+
+from js import document
+import math
+
+
+# =========================================================
+# GLOBAL VARIABLES
+# =========================================================
+
+best_cost = math.inf
+best_path = []
+steps = []
+
+
+# =========================================================
+# CALCULATE LOWER BOUND
+# =========================================================
+
+def calculate_bound(path, visited, matrix):
+
+    n = len(matrix)
+
+    current_cost = 0
+
+    # Cost of the current path
+    for i in range(len(path) - 1):
+
+        current_cost += matrix[path[i]][path[i + 1]]
+
+
+    # If all cities are visited
+    if len(path) == n:
+
+        current_cost += matrix[path[-1]][path[0]]
+
+        return current_cost
+
+
+    # Estimate remaining cost
+    bound = current_cost
+
+    for city in range(n):
+
+        if city not in visited:
+
+            possible_costs = []
+
+            for next_city in range(n):
+
+                if next_city != city:
+
+                    possible_costs.append(
+                        matrix[city][next_city]
+                    )
+
+            if possible_costs:
+
+                bound += min(possible_costs)
+
+
+    return bound
+
+
+# =========================================================
+# BRANCH AND BOUND
+# =========================================================
+
+def branch_and_bound(path, visited, cost, matrix):
+
+    global best_cost
+    global best_path
+    global steps
+
+    n = len(matrix)
+
+
+    # -----------------------------------------------------
+    # ALL CITIES VISITED
+    # -----------------------------------------------------
+
+    if len(path) == n:
+
+        final_cost = (
+            cost
+            + matrix[path[-1]][path[0]]
+        )
+
+        complete_path = path + [path[0]]
+
+        steps.append(
+            "Complete route: "
+            + " → ".join(
+                "City " + str(x + 1)
+                for x in complete_path
+            )
+            + " | Cost = "
+            + str(final_cost)
+        )
+
+
+        if final_cost < best_cost:
+
+            best_cost = final_cost
+
+            best_path = complete_path.copy()
+
+            steps.append(
+                "✓ New best route found! "
+                + "Cost = "
+                + str(final_cost)
+            )
+
+        else:
+
+            steps.append(
+                "✗ Route rejected because its cost is "
+                + "not better than the current best."
+            )
+
+        return
+
+
+    # -----------------------------------------------------
+    # CALCULATE BOUND
+    # -----------------------------------------------------
+
+    bound = calculate_bound(
+        path,
+        visited,
+        matrix
+    )
+
+
+    if bound >= best_cost:
+
+        steps.append(
+            "Branch "
+            + str([x + 1 for x in path])
+            + " pruned. "
+            + "Lower bound = "
+            + str(bound)
+            + " ≥ Best cost = "
+            + str(best_cost)
+        )
+
+        return
+
+
+    # -----------------------------------------------------
+    # CREATE BRANCHES
+    # -----------------------------------------------------
+
+    for city in range(1, n):
+
+        if city not in visited:
+
+            new_cost = (
+                cost
+                + matrix[path[-1]][city]
+            )
+
+            new_path = path + [city]
+
+            new_visited = visited | {city}
+
+
+            steps.append(
+                "Branching to City "
+                + str(city + 1)
+                + " | Current cost = "
+                + str(new_cost)
+            )
+
+
+            branch_and_bound(
+                new_path,
+                new_visited,
+                new_cost,
+                matrix
+            )
+
+
+# =========================================================
+# PARSE MATRIX
+# =========================================================
+
+def parse_matrix():
+
+    text = document.getElementById(
+        "matrixInput"
+    ).value.strip()
+
+
+    rows = text.split("\n")
+
+    matrix = []
+
+
+    for row in rows:
+
+        values = [
+            int(x.strip())
+            for x in row.split(",")
+        ]
+
+        matrix.append(values)
+
+
+    n = len(matrix)
+
+
+    # Check square matrix
+    for row in matrix:
+
+        if len(row) != n:
+
+            raise ValueError(
+                "Matrix must be square."
+            )
+
+
+    # Check non-negative costs
+    for row in matrix:
+
+        for value in row:
+
+            if value < 0:
+
+                raise ValueError(
+                    "Costs cannot be negative."
+                )
+
+
+    return matrix
+
+
+# =========================================================
+# DISPLAY MATRIX
+# =========================================================
+
+def display_matrix(matrix):
+
+    n = len(matrix)
+
+    html = """
+
+    <div class="table-responsive">
+
+    <table class="table table-bordered matrix-table">
+
+    <thead>
+
+    <tr>
+
+    <th>City</th>
+    """
+
+
+    for i in range(n):
+
+        html += (
+            "<th>City "
+            + str(i + 1)
+            + "</th>"
+        )
+
+
+    html += """
+    </tr>
+    </thead>
+    <tbody>
+    """
+
+
+    for i in range(n):
+
+        html += (
+            "<tr><th>City "
+            + str(i + 1)
+            + "</th>"
+        )
+
+
+        for j in range(n):
+
+            html += (
+                "<td>"
+                + str(matrix[i][j])
+                + "</td>"
+            )
+
+
+        html += "</tr>"
+
+
+    html += """
+
+    </tbody>
+    </table>
+    </div>
+
+    """
+
+
+    document.getElementById(
+        "matrixDisplay"
+    ).innerHTML = html
+
+
+# =========================================================
+# SOLVE TSP
+# =========================================================
+
+def solve_tsp(event=None):
+
+    global best_cost
+    global best_path
+    global steps
+
+
+    try:
+
+        matrix = parse_matrix()
+
+        n = len(matrix)
+
+
+        if n < 2:
+
+            raise ValueError(
+                "Enter at least 2 cities."
+            )
+
+
+        # Reset
+        best_cost = math.inf
+
+        best_path = []
+
+        steps = []
+
+
+        # Display matrix
+        display_matrix(matrix)
+
+
+        # Start from City 1
+        steps.append(
+            "Starting Branch and Bound from City 1."
+        )
+
+
+        branch_and_bound(
+            [0],
+            {0},
+            0,
+            matrix
+        )
+
+
+        # -------------------------------------------------
+        # DISPLAY OPTIMAL PATH
+        # -------------------------------------------------
+
+        path_text = " → ".join(
+            "City " + str(city + 1)
+            for city in best_path
+        )
+
+
+        document.getElementById(
+            "optimalPath"
+        ).innerHTML = path_text
+
+
+        document.getElementById(
+            "minimumCost"
+        ).innerHTML = str(best_cost)
+
+
+        document.getElementById(
+            "cityCount"
+        ).innerHTML = str(n)
+
+
+        # -------------------------------------------------
+        # ROUTE SEQUENCE
+        # -------------------------------------------------
+
+        route_html = ""
+
+
+        for i, city in enumerate(best_path):
+
+            route_html += (
+                '<span class="city-badge">'
+                + "City "
+                + str(city + 1)
+                + "</span>"
+            )
+
+
+            if i < len(best_path) - 1:
+
+                route_html += " → "
+
+
+        document.getElementById(
+            "routeSequence"
+        ).innerHTML = route_html
+
+
+        # -------------------------------------------------
+        # DISPLAY STEPS
+        # -------------------------------------------------
+
+        steps_html = ""
+
+
+        for i, step in enumerate(steps):
+
+            steps_html += f"""
+
+            <div class="step-box">
+
+                <strong>
+                    Step {i + 1}:
+                </strong>
+
+                {step}
+
+            </div>
+
+            """
+
+
+        document.getElementById(
+            "steps"
+        ).innerHTML = steps_html
+
+
+    except Exception as error:
+
+        document.getElementById(
+            "matrixDisplay"
+        ).innerHTML = """
+
+        <div class="alert alert-danger">
+
+            Invalid input. Please enter a valid
+            square cost matrix.
+
+        </div>
+
+        """
+
+
+        document.getElementById(
+            "optimalPath"
+        ).innerHTML = "-"
+
+
+        document.getElementById(
+            "minimumCost"
+        ).innerHTML = "-"
+
+
+# =========================================================
+# LOAD EXAMPLE
+# =========================================================
+
+def load_example(event=None):
+
+    example = """0,10,15,20
+10,0,35,25
+15,35,0,30
+20,25,30,0"""
+
+
+    document.getElementById(
+        "matrixInput"
+    ).value = example
+
+
+</py-script>
+
+
+</body>
+</html>
